@@ -32,7 +32,7 @@
   },
   "homepage": "https://github.com/jasondsmith72/CWM-API-Gateway-MCP#readme",
   "dependencies": {
-    "cross-spawn": "^7.0.3"
+    "cross-spawn": "^8.0.0"
   },
   "engines": {
     "node": ">=14.0.0"
