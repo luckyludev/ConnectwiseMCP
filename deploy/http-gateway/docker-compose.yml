@@ -39,7 +39,7 @@ services:
       AZURE_SCOPES: ${AZURE_SCOPES:-openid profile email}
 
   cloudflared:
-    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest@sha256:c6c7ae1d5dfdcb094ad344ed68ccffc26635c9c6be80965664c33baf064b0515}
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4}
     container_name: connectwise-mcp-cloudflared
     user: "65532:65532"
     restart: unless-stopped

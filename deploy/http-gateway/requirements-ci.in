@@ -1,5 +1,7 @@
-uv==0.13.4
+uv==0.14.0
 pytest==9.1.1
 ruff==0.16.1
 pip-audit==2.10.1
 certifi==2026.10.19
+filelock==4.3.0
+msgpack==1.2.3
