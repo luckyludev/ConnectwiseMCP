@@ -262,6 +262,85 @@ describe("service-ticket details tool", () => {
   });
 });
 
+describe("company details tool", () => {
+  it("returns only the bounded company projection", async () => {
+    const calls: number[] = [];
+    const result = await callNamedRegisteredBusinessTool(
+      "get_company_details",
+      { companyId: 42 },
+      resourceProps,
+      businessEnv,
+      {
+        createClient: () =>
+          ({
+            async getCompanyDetails(companyId: number) {
+              calls.push(companyId);
+              return {
+                id: 42,
+                name: "Acme",
+                phoneNumber: "555-0100",
+                addressLine1: "1 Main Street",
+                status: { id: 1, name: "Active", secret: "hidden" },
+                internalNotes: "must-not-escape",
+              };
+            },
+          }) as unknown as ConnectWiseClient,
+      },
+    );
+
+    expect(calls).toEqual([42]);
+    expect(result.isError).not.toBe(true);
+    expect(result.content).toEqual([
+      {
+        type: "text",
+        text: JSON.stringify({
+          id: 42,
+          name: "Acme",
+          phone: "555-0100",
+          address: "1 Main Street",
+          status: { id: 1, name: "Active" },
+        }),
+      },
+    ]);
+    expect(JSON.stringify(result)).not.toContain("must-not-escape");
+    expect(JSON.stringify(result)).not.toContain("secret");
+  });
+
+  it("sanitizes failures and emits an argument-free allowlisted audit event", async () => {
+    const messages: string[] = [];
+    const result = await callNamedRegisteredBusinessTool(
+      "get_company_details",
+      { companyId: 42 },
+      resourceProps,
+      businessEnv,
+      {
+        audit: {
+          logger: (message) => messages.push(message),
+          createCorrelationId: () => correlationId,
+          now: () => 1_000,
+        },
+        createClient: () =>
+          ({
+            async getCompanyDetails() {
+              throw new Error("private-key must-not-escape");
+            },
+          }) as unknown as ConnectWiseClient,
+      },
+    );
+
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).not.toContain("private-key");
+    expect(JSON.stringify(result)).not.toContain("must-not-escape");
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0]!)).toMatchObject({
+      tool: "get_company_details",
+      outcome: "failure",
+      reason: "operation_failed",
+    });
+    expect(JSON.parse(messages[0]!)).not.toHaveProperty("companyId");
+  });
+});
+
 describe("write timestamp input bounds", () => {
   it.each([
     [

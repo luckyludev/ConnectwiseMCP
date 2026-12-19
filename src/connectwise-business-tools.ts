@@ -896,6 +896,24 @@ export function registerConnectWiseBusinessTools(
   );
 
   server.registerTool(
+    "get_company_details",
+    {
+      description: "Get bounded details for one ConnectWise company.",
+      inputSchema: { companyId: positiveId },
+      annotations: readAnnotations,
+    },
+    ({ companyId }) =>
+      runBusinessTool(
+        getProps(),
+        env,
+        "get_company_details",
+        async (client) =>
+          companyItem(object(await client.getCompanyDetails(companyId)) ?? {}),
+        dependencies,
+      ),
+  );
+
+  server.registerTool(
     "search_tickets_by_content",
     {
       description:

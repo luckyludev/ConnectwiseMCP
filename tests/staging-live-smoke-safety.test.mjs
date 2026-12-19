@@ -82,9 +82,9 @@ describe("staging smoke output safety", () => {
     }
   });
 
-  it("requires the exact 39 model-visible and one app-only tool catalog", () => {
+  it("requires the exact 40 model-visible and one app-only tool catalog", () => {
     const expected = expectedToolCatalog();
-    expect(expected).toHaveLength(40);
+    expect(expected).toHaveLength(41);
     expect(validateStagingToolCatalog(expected)).toBeUndefined();
     expect(
       validateStagingToolsListResult({
@@ -609,7 +609,7 @@ describe("staging smoke output safety", () => {
       import.meta.url,
     );
     const toolCatalog = expectedToolCatalog();
-    expect(toolCatalog).toHaveLength(40);
+    expect(toolCatalog).toHaveLength(41);
 
     let baseUrl = "";
     let capturedWhoamiArguments;
@@ -1130,7 +1130,7 @@ describe("staging smoke output safety", () => {
       endDate: "2026-09-07",
     });
     expect(output).toContain(
-      "tools/list ok (40 registered; 39 model-visible, 1 app-only)",
+      "tools/list ok (41 registered; 40 model-visible, 1 app-only)",
     );
     expect(output).toContain(
       "PASS: supplied-token read-only staging subset passed (OAuth login and token issuance not tested).",
