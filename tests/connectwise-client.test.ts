@@ -53,6 +53,7 @@ const serviceStatusCollectionFields = "id,name";
 const servicePriorityCollectionFields = "id,name";
 const serviceSourceCollectionFields = "id,name";
 const memberDetailFields = "id,name,firstName,lastName,email,phone,status";
+const companyDetailFields = "id,name,phoneNumber,addressLine1,status";
 
 function fragmentedResponse(
   firstChunk: Uint8Array,
@@ -173,6 +174,71 @@ describe("ConnectWiseClient", () => {
     }
   });
 
+  it("gets one company through the fixed minimized route", async () => {
+    let capturedUrl = "";
+    let capturedInit: RequestInit | undefined;
+    const company = {
+      id: 42,
+      name: "Acme",
+      phoneNumber: "555-0100",
+      addressLine1: "1 Main Street",
+      status: { id: 1, name: "Active" },
+    };
+    const client = createConnectWiseClient(credentials, {
+      fetcher: async (input, init) => {
+        capturedUrl = String(input);
+        capturedInit = init;
+        return Response.json(company);
+      },
+    });
+
+    await expect(client.getCompanyDetails(42)).resolves.toEqual(company);
+    const url = new URL(capturedUrl);
+    expect(`${url.origin}${url.pathname}`).toBe(
+      "https://api-na.myconnectwise.net/v4_6_release/apis/3.0/company/companies/42",
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      fields: companyDetailFields,
+    });
+    expect(url.searchParams.getAll("fields")).toEqual([companyDetailFields]);
+    expect(capturedInit?.method).toBe("GET");
+  });
+
+  it("rejects malformed or mismatched direct company responses", async () => {
+    for (const invalidCompany of [
+      null,
+      [],
+      {},
+      { id: "42" },
+      { id: 43, name: "Wrong company" },
+    ]) {
+      const client = createConnectWiseClient(credentials, {
+        fetcher: async () => Response.json(invalidCompany),
+      });
+
+      await expect(client.getCompanyDetails(42)).rejects.toThrow(
+        "ConnectWise company does not match requested ID",
+      );
+    }
+  });
+
+  it("rejects invalid company IDs before any request", async () => {
+    let fetches = 0;
+    const client = createConnectWiseClient(credentials, {
+      fetcher: async () => {
+        fetches += 1;
+        return Response.json({ id: 1 });
+      },
+    });
+
+    for (const companyId of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      await expect(client.getCompanyDetails(companyId)).rejects.toThrow(
+        "Invalid company ID",
+      );
+    }
+    expect(fetches).toBe(0);
+  });
+
   it("audits direct-record identity validation before reporting request success", async () => {
     type Client = ReturnType<typeof createConnectWiseClient>;
     const cases: Array<{
@@ -195,6 +261,13 @@ describe("ConnectWiseClient", () => {
         invalidResponse: { id: 124, status: { name: "Wrong ticket" } },
         exercise: (client) => client.getServiceTicketStatus(123),
         error: "ConnectWise service ticket does not match requested ID",
+      },
+      {
+        name: "company details",
+        validResponse: { id: 42, name: "Expected company" },
+        invalidResponse: { id: 43, name: "Wrong company" },
+        exercise: (client) => client.getCompanyDetails(42),
+        error: "ConnectWise company does not match requested ID",
       },
       {
         name: "mapped member",

@@ -23,6 +23,7 @@ const toolAuditNames = [
   "whoami",
   "get_service_ticket",
   "get_service_ticket_details",
+  "get_company_details",
   "search_tickets_by_content",
   "get_ticket_notes_with_content",
   "get_ticket_attachments_with_details",
