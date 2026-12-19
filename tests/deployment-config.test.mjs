@@ -694,6 +694,33 @@ describe("legacy rollback image security", () => {
     expect(cloudflaredSmoke).toContain("{{.Config.User}}");
     expect(gatewaySmoke).toContain("--user 10001:10001");
     expect(gatewaySmoke).toContain('[[ "$runtime_uid" != "10001" ]]');
+    expect(gatewaySmoke).toContain("--request POST");
+    expect(gatewaySmoke).toContain(
+      'static_token="ci-only-static-token-000000000000000000000000"',
+    );
+    expect(gatewaySmoke).toContain('--env MCP_STATIC_TOKEN="$static_token"');
+    expect(gatewaySmoke).toContain(
+      '--header "Authorization: Bearer ${static_token}"',
+    );
+    expect(gatewaySmoke).toContain("--max-filesize 65536");
+    expect(gatewaySmoke).toContain('--dump-header "$authenticated_headers"');
+    expect(gatewaySmoke).toContain('\"method\":\"initialize\"');
+    expect(gatewaySmoke).toContain('payload.get("jsonrpc") == "2.0"');
+    expect(gatewaySmoke).toContain('payload.get("id") == 1');
+    expect(gatewaySmoke).toContain(
+      'result.get("protocolVersion") == "2025-06-18"',
+    );
+    expect(gatewaySmoke).toContain(
+      'not in {"application/json", "text/event-stream"}',
+    );
+    expect(gatewaySmoke).toContain(
+      'isinstance(result.get("capabilities"), dict)',
+    );
+    expect(gatewaySmoke).toContain(
+      'fail_with_logs "$container" "Rollback image returned an invalid authenticated MCP initialize response."',
+    );
+    expect(gatewaySmoke).not.toContain('cat "$authenticated_body"');
+    expect(gatewaySmoke).not.toContain('cat "$authenticated_headers"');
     expect(cloudflaredSmoke).toContain('"$image" tunnel run');
     expect(cloudflaredSmoke).toContain(
       "cloudflared tunnel command remained running with a read-only root filesystem.",
