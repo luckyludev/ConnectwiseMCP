@@ -234,6 +234,7 @@ describe("authenticated MCP transport", () => {
       "get_service_sources",
       "get_service_statuses",
       "get_service_ticket",
+      "get_service_ticket_details",
       "get_ticket_attachments_with_details",
       "get_ticket_notes_with_content",
       "get_time_sheets",
@@ -313,7 +314,7 @@ describe("authenticated MCP transport", () => {
       (tool) => !writeNameSet.has(tool.name),
     );
     expect(writeTools).toHaveLength(11);
-    expect(readTools).toHaveLength(28);
+    expect(readTools).toHaveLength(29);
     const destructiveNameSet = new Set([
       "create_agreement_addition",
       "delete_schedule_entry",
@@ -1604,6 +1605,7 @@ describe("authenticated MCP transport", () => {
     }> = [
       { name: "whoami", arguments: {} },
       { name: "get_service_ticket", arguments: { ticketId: 1 } },
+      { name: "get_service_ticket_details", arguments: { ticketId: 1 } },
       {
         name: "search_tickets_by_content",
         arguments: { searchText: "must not be sent" },
