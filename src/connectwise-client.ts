@@ -86,6 +86,7 @@ export type ConnectWiseClient = {
   getServiceTicket(ticketId: number): Promise<unknown>;
   getServiceTicketStatus(ticketId: number): Promise<unknown>;
   getCompanyDetails(companyId: number): Promise<unknown>;
+  getContactDetails(contactId: number): Promise<unknown>;
   getTicketNotes(
     ticketId: number,
     pageSize: number,
@@ -2216,6 +2217,22 @@ export function createConnectWiseClient(
         },
       );
       return verifiedRecordIdentity(company, companyId, "company");
+    },
+
+    async getContactDetails(contactId: number): Promise<unknown> {
+      positiveId(contactId, "contact ID");
+      const contact = await requestJson(
+        "GET",
+        `/company/contacts/${contactId}`,
+        { fields: CONTACT_SEARCH_FIELDS },
+        undefined,
+        undefined,
+        undefined,
+        (record) => {
+          verifiedRecordIdentity(record, contactId, "contact");
+        },
+      );
+      return verifiedRecordIdentity(contact, contactId, "contact");
     },
 
     async getTicketNotes(

@@ -8,6 +8,8 @@ export const EXPECTED_TOOL_SCHEMA_HASHES = Object.freeze({
     "fbfc17a176368912d8b30958f0fb6ccaacb1d71a861052c1de139f4ac597f999",
   get_company_details:
     "1e5fb69b3cf1b8fd61ce5c67236d37abfa02966899482151b4c91c24dcce3683",
+  get_contact_details:
+    "086952772b8540c8176f0fb01c55652ec6c6a4d0db8a72d02ef67a6ba17d5dc9",
   open_attachment_uploader:
     "138d6be20887110e9f3b3b3e464c6f9b3d7e942a2205fb0d5e04c701b66de32f",
   upload_connectwise_image:

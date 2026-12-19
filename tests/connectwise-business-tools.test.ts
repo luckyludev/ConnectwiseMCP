@@ -341,6 +341,93 @@ describe("company details tool", () => {
   });
 });
 
+describe("contact details tool", () => {
+  it("returns only the bounded contact projection", async () => {
+    const calls: number[] = [];
+    const result = await callNamedRegisteredBusinessTool(
+      "get_contact_details",
+      { contactId: 73 },
+      resourceProps,
+      businessEnv,
+      {
+        createClient: () =>
+          ({
+            async getContactDetails(contactId: number) {
+              calls.push(contactId);
+              return {
+                id: 73,
+                name: "Ada Lovelace",
+                firstName: "Ada",
+                lastName: "Lovelace",
+                title: "Engineer",
+                phone: "555-0101",
+                cellPhone: "555-0102",
+                email: "ada@example.com",
+                company: { id: 42, name: "Acme", secret: "hidden" },
+                internalNotes: "must-not-escape",
+              };
+            },
+          }) as unknown as ConnectWiseClient,
+      },
+    );
+
+    expect(calls).toEqual([73]);
+    expect(result.isError).not.toBe(true);
+    expect(result.content).toEqual([
+      {
+        type: "text",
+        text: JSON.stringify({
+          id: 73,
+          name: "Ada Lovelace",
+          firstName: "Ada",
+          lastName: "Lovelace",
+          title: "Engineer",
+          phone: "555-0101",
+          cellPhone: "555-0102",
+          email: "ada@example.com",
+          company: { id: 42, name: "Acme" },
+        }),
+      },
+    ]);
+    expect(JSON.stringify(result)).not.toContain("must-not-escape");
+    expect(JSON.stringify(result)).not.toContain("secret");
+  });
+
+  it("sanitizes failures and emits an argument-free allowlisted audit event", async () => {
+    const messages: string[] = [];
+    const result = await callNamedRegisteredBusinessTool(
+      "get_contact_details",
+      { contactId: 73 },
+      resourceProps,
+      businessEnv,
+      {
+        audit: {
+          logger: (message) => messages.push(message),
+          createCorrelationId: () => correlationId,
+          now: () => 1_000,
+        },
+        createClient: () =>
+          ({
+            async getContactDetails() {
+              throw new Error("private-key must-not-escape");
+            },
+          }) as unknown as ConnectWiseClient,
+      },
+    );
+
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).not.toContain("private-key");
+    expect(JSON.stringify(result)).not.toContain("must-not-escape");
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0]!)).toMatchObject({
+      tool: "get_contact_details",
+      outcome: "failure",
+      reason: "operation_failed",
+    });
+    expect(JSON.parse(messages[0]!)).not.toHaveProperty("contactId");
+  });
+});
+
 describe("write timestamp input bounds", () => {
   it.each([
     [
