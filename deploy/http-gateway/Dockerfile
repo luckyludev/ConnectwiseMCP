@@ -1,17 +1,28 @@
-FROM python:3.12-slim@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 WORKDIR /app
 
 RUN apt-get update \
   && apt-get install --only-upgrade -y --no-install-recommends \
+    libc-bin \
+    libc6 \
     libpcre2-8-0 \
     libssl3t64 \
+    libzstd1 \
+    login \
     openssl \
     openssl-provider-legacy \
+    passwd \
   && for package in libssl3t64 openssl openssl-provider-legacy; do \
     dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$package")" ge '3.5.7-1~deb13u3' || exit 1; \
   done \
+  && for package in libc-bin libc6; do \
+    dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$package")" ge '2.41-12+deb13u6' || exit 1; \
+  done \
+  && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' login)" ge '1:4.16.0-2+really2.41.5-0+deb13u1' \
+  && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' passwd)" ge '1:4.17.5-0+deb13u1' \
   && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libpcre2-8-0)" ge '10.46-1~deb13u3' \
+  && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.7+dfsg-1+deb13u1' \
   && rm -rf /var/lib/apt/lists/*
 
 COPY http-gateway/requirements.lock /app/requirements.lock

@@ -730,7 +730,7 @@ def test_checked_in_compose_binds_cloudflared_manifest_reference():
     compose = verifier.Path(__file__).parents[1] / "docker-compose.yml"
     checked_in_image = (
         "cloudflare/cloudflared:latest@sha256:"
-        "c6c7ae1d5dfdcb094ad344ed68ccffc26635c9c6be80965664c33baf064b0515"
+        "1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4"
     )
 
     verifier._verify_compose_cloudflared_image(compose.read_bytes(), checked_in_image)
