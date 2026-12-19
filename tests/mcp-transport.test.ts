@@ -124,6 +124,7 @@ function businessClient(
     getServiceTicket: unused,
     getServiceTicketStatus: unused,
     getCompanyDetails: unused,
+    getContactDetails: unused,
     getTicketNotes: unused,
     getTicketAttachments: unused,
     getTicketAttachment: unused,
@@ -230,6 +231,7 @@ describe("authenticated MCP transport", () => {
       "get_board_options",
       "get_company_details",
       "get_complete_ticket_content",
+      "get_contact_details",
       "get_my_member",
       "get_service_boards",
       "get_service_priorities",
@@ -316,7 +318,7 @@ describe("authenticated MCP transport", () => {
       (tool) => !writeNameSet.has(tool.name),
     );
     expect(writeTools).toHaveLength(11);
-    expect(readTools).toHaveLength(30);
+    expect(readTools).toHaveLength(31);
     const destructiveNameSet = new Set([
       "create_agreement_addition",
       "delete_schedule_entry",
@@ -541,6 +543,22 @@ describe("authenticated MCP transport", () => {
       name: "get_company_details",
       arguments: {
         companyId: 42,
+        profileAlias: "AUDIT_SECRET_PROFILE_MARKER",
+        apiBaseUrl: "https://AUDIT_SECRET_HOST_MARKER.example",
+        endpoint: "/AUDIT_SECRET_ENDPOINT_MARKER",
+        conditions: "AUDIT_SECRET_CONDITIONS_MARKER",
+        publicKey: "AUDIT_SECRET_PUBLIC_KEY_MARKER",
+        privateKey: "AUDIT_SECRET_PRIVATE_KEY_MARKER",
+      },
+    },
+    {
+      name: "get_contact_details",
+      arguments: { contactId: 0 },
+    },
+    {
+      name: "get_contact_details",
+      arguments: {
+        contactId: 73,
         profileAlias: "AUDIT_SECRET_PROFILE_MARKER",
         apiBaseUrl: "https://AUDIT_SECRET_HOST_MARKER.example",
         endpoint: "/AUDIT_SECRET_ENDPOINT_MARKER",
@@ -1625,6 +1643,7 @@ describe("authenticated MCP transport", () => {
       { name: "get_service_ticket", arguments: { ticketId: 1 } },
       { name: "get_service_ticket_details", arguments: { ticketId: 1 } },
       { name: "get_company_details", arguments: { companyId: 1 } },
+      { name: "get_contact_details", arguments: { contactId: 1 } },
       {
         name: "search_tickets_by_content",
         arguments: { searchText: "must not be sent" },

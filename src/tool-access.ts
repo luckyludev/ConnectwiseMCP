@@ -6,6 +6,7 @@ export const TOOL_ACCESS = Object.freeze({
   get_service_ticket: "read",
   get_service_ticket_details: "read",
   get_company_details: "read",
+  get_contact_details: "read",
   search_tickets_by_content: "read",
   get_ticket_notes_with_content: "read",
   get_ticket_attachments_with_details: "read",

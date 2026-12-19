@@ -914,6 +914,24 @@ export function registerConnectWiseBusinessTools(
   );
 
   server.registerTool(
+    "get_contact_details",
+    {
+      description: "Get bounded details for one ConnectWise contact.",
+      inputSchema: { contactId: positiveId },
+      annotations: readAnnotations,
+    },
+    ({ contactId }) =>
+      runBusinessTool(
+        getProps(),
+        env,
+        "get_contact_details",
+        async (client) =>
+          contactItem(object(await client.getContactDetails(contactId)) ?? {}),
+        dependencies,
+      ),
+  );
+
+  server.registerTool(
     "search_tickets_by_content",
     {
       description:
