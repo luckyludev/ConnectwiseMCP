@@ -84,6 +84,7 @@ const NARROW_ADDITION_ACCESS = Object.freeze({
 const V2_ADDITION_ACCESS = Object.freeze({
   whoami: "read",
   get_service_ticket: "read",
+  get_service_ticket_details: "read",
   get_service_boards: "read",
   get_board_options: "read",
   list_board_tickets: "read",

@@ -878,6 +878,24 @@ export function registerConnectWiseBusinessTools(
   );
 
   server.registerTool(
+    "get_service_ticket_details",
+    {
+      description:
+        "Get bounded details for one service ticket without loading notes, attachments, tasks, or time entries.",
+      inputSchema: { ticketId: positiveId },
+      annotations: readAnnotations,
+    },
+    ({ ticketId }) =>
+      runBusinessTool(
+        getProps(),
+        env,
+        "get_service_ticket_details",
+        async (client) => ticket(await client.getServiceTicket(ticketId)),
+        dependencies,
+      ),
+  );
+
+  server.registerTool(
     "search_tickets_by_content",
     {
       description:

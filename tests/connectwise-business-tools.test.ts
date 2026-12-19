@@ -175,6 +175,93 @@ function serviceBoardClient(): ConnectWiseClient {
   } as unknown as ConnectWiseClient;
 }
 
+describe("service-ticket details tool", () => {
+  it("returns only the bounded ticket projection without loading child resources", async () => {
+    const calls: number[] = [];
+    const result = await callNamedRegisteredBusinessTool(
+      "get_service_ticket_details",
+      { ticketId: 123 },
+      resourceProps,
+      businessEnv,
+      {
+        createClient: () =>
+          ({
+            async getServiceTicket(ticketId: number) {
+              calls.push(ticketId);
+              return {
+                id: 123,
+                summary: "Printer offline",
+                company: { id: 7, name: "Acme", secret: "hidden" },
+                status: { id: 4, name: "New" },
+                priority: { id: 2, name: "Normal" },
+                closedFlag: false,
+                _info: {
+                  dateEntered: "2026-12-19T12:00:00Z",
+                  lastUpdated: "2026-12-19T13:00:00Z",
+                },
+                internalNotes: "must-not-escape",
+              };
+            },
+          }) as unknown as ConnectWiseClient,
+      },
+    );
+
+    expect(calls).toEqual([123]);
+    expect(result.isError).not.toBe(true);
+    expect(result.content).toEqual([
+      {
+        type: "text",
+        text: JSON.stringify({
+          id: 123,
+          summary: "Printer offline",
+          company: { id: 7, name: "Acme" },
+          status: { id: 4, name: "New" },
+          priority: { id: 2, name: "Normal" },
+          closedFlag: false,
+          created: "2026-12-19T12:00:00Z",
+          updated: "2026-12-19T13:00:00Z",
+        }),
+      },
+    ]);
+    expect(JSON.stringify(result)).not.toContain("must-not-escape");
+    expect(JSON.stringify(result)).not.toContain("secret");
+  });
+
+  it("sanitizes failures and emits an argument-free allowlisted audit event", async () => {
+    const messages: string[] = [];
+    const result = await callNamedRegisteredBusinessTool(
+      "get_service_ticket_details",
+      { ticketId: 123 },
+      resourceProps,
+      businessEnv,
+      {
+        audit: {
+          logger: (message) => messages.push(message),
+          createCorrelationId: () => correlationId,
+          now: () => 1_000,
+        },
+        createClient: () =>
+          ({
+            async getServiceTicket() {
+              throw new Error("private-key must-not-escape");
+            },
+          }) as unknown as ConnectWiseClient,
+      },
+    );
+
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).not.toContain("private-key");
+    expect(JSON.stringify(result)).not.toContain("must-not-escape");
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0]!)).toMatchObject({
+      tool: "get_service_ticket_details",
+      outcome: "failure",
+      reason: "operation_failed",
+    });
+    expect(messages[0]).not.toContain("123");
+  });
+});
+
 describe("write timestamp input bounds", () => {
   it.each([
     [

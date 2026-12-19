@@ -4,6 +4,8 @@ export const EXPECTED_TOOL_SCHEMA_HASHES = Object.freeze({
   whoami: "71fc596a20f27da3dec80050e5d1f553eba34aea24c2853b853488a811e6b892",
   get_service_ticket:
     "fbfc17a176368912d8b30958f0fb6ccaacb1d71a861052c1de139f4ac597f999",
+  get_service_ticket_details:
+    "fbfc17a176368912d8b30958f0fb6ccaacb1d71a861052c1de139f4ac597f999",
   open_attachment_uploader:
     "138d6be20887110e9f3b3b3e464c6f9b3d7e942a2205fb0d5e04c701b66de32f",
   upload_connectwise_image:
